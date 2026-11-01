@@ -1,0 +1,43 @@
+name: minarca
+x-logging: &default-logging
+  options:
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
+
+services:
+  app:
+    image: ikus060/minarca-server:7.1.1
+    container_name: minarca-app
+    hostname: ${BASE_HOST_NAME:-$HOSTNAME}
+    restart: always
+    pull_policy: always
+    privileged: true
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-America/New_York}
+      CONTAINER_NAME: minarca-app
+      HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+      MINARCA_BRAND_HEADER_NAME: ${APP_ORG_NAME:-Minarca Server}
+      MINARCA_EXTERNAL_URL: https://${BASE_HOST_NAME:-$HOSTNAME}
+      MINARCA_MINARCA_REMOTE_HOST: ${BASE_HOST_NAME:-$HOSTNAME}:2222
+      MINARCA_ADMIN_USER: ${APP_ADMIN_USER:-administrator}
+      MINARCA_ADMIN_PASSWORD: ${APP_ADMIN_PASS:-changeme_admin_password}
+    volumes:
+      - '/media/backups:/backups'
+      - './volumes/config/minarca:/etc/minarca'
+      - './volumes/data/log/minarca:/var/log/minarca'
+    labels:
+      - 'cloudflare.enable=true'
+      - 'cloudflare.service=http://minarca-app:8080'
+      - 'cloudflare.hostname=${BASE_HOST_NAME:-$HOSTNAME}'
+    networks:
+      - minarca
+      - cloudflare
+
+networks:
+  minarca:
+    name: minarca
+    external: false
+  cloudflare:
+    external: true

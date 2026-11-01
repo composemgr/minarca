@@ -1,4 +1,4 @@
-# nginx proxy address - http://172.17.0.1:60156
+# nginx proxy address - http://172.17.0.1:64255
 
 name: minarca
 x-logging: &default-logging
@@ -9,7 +9,7 @@ x-logging: &default-logging
 
 services:
   app:
-    image: ikus060/minarca-server:latest
+    image: ikus060/minarca-server:7.1.1
     container_name: minarca-app
     hostname: ${BASE_HOST_NAME:-$HOSTNAME}
     restart: always
@@ -27,37 +27,15 @@ services:
       MINARCA_ADMIN_PASSWORD: ${APP_ADMIN_PASS:-changeme_admin_password}
     ports:
       - '2222:22'
-      - '172.17.0.1:60156:8080'
+      - '172.17.0.1:64255:8080'
     volumes:
       - '/media/backups:/backups'
       - './volumes/config/minarca:/etc/minarca'
       - './volumes/data/log/minarca:/var/log/minarca'
     networks:
       - minarca
-      - proxy
-      - cloudflare
-    labels:
-      - 'traefik.enable=true'
-      - 'cloudflare.enable=true'
-      - 'traefik.docker.network=proxy'
-      - 'cloudflare.service=http://minarca-app:8080'
-      - 'cloudflare.hostname=minarca.${CLOUDFLARE_ZONE_NAME:-}'
-      - 'traefik.http.routers.minarca-app.entrypoints=http'
-      - 'traefik.http.routers.minarca-app-secure.tls=true'
-      - 'traefik.http.routers.minarca-app.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.middlewares.minarca-app-https-redirect.redirectscheme.scheme=https'
-      - 'traefik.http.routers.minarca-app.middlewares=minarca-app-https-redirect'
-      - 'traefik.http.routers.minarca-app-secure.entrypoints=https'
-      - 'traefik.http.routers.minarca-app-secure.rule=Host($(${BASE_HOST_NAME:-$HOSTNAME}))'
-      - 'traefik.http.routers.minarca-app-secure.tls.certresolver=cloudflare'
-      - 'traefik.http.routers.minarca-app-secure.service=minarca-app'
-      - 'traefik.http.services.minarca-app.loadbalancer.server.port=8080'
 
 networks:
   minarca:
     name: minarca
     external: false
-  proxy:
-    external: true
-  cloudflare:
-    external: true
