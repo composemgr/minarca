@@ -23,6 +23,8 @@ services:
       MINARCA_MINARCA_REMOTE_HOST: ${BASE_HOST_NAME:-$HOSTNAME}:2222
       MINARCA_ADMIN_USER: ${APP_ADMIN_USER:-administrator}
       MINARCA_ADMIN_PASSWORD: ${APP_ADMIN_PASS:-changeme_admin_password}
+    ports:
+      - '2222:22'
     volumes:
       - '/media/backups:/backups'
       - './volumes/config/minarca:/etc/minarca'
