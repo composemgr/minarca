@@ -23,6 +23,12 @@ services:
       MINARCA_MINARCA_REMOTE_HOST: ${BASE_HOST_NAME:-$HOSTNAME}:2222
       MINARCA_ADMIN_USER: ${APP_ADMIN_USER:-administrator}
       MINARCA_ADMIN_PASSWORD: ${APP_ADMIN_PASS:-changeme_admin_password}
+    healthcheck:
+      test: ['CMD', 'curl', '-s', '-o', '/dev/null', '--max-time', '5', 'http://127.0.0.1:8080/']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     ports:
       - '2222:22'
     volumes:
